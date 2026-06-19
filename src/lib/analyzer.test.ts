@@ -27,6 +27,9 @@ describe("KIM opportunity engine", () => {
     const kit = buildLaunchKit(result);
     expect(kit.positioning).toContain(result.opportunity.name);
     expect(kit.landingPage.subhead).toContain(result.opportunity.name);
+    expect(kit.landingPage.headline).toContain(result.opportunity.outcome);
+    expect(kit.landingPage.headline).not.toContain("Turn ");
+    expect(kit.landingPage.cta).toBe("Book the audit");
     expect(kit.outreach).toHaveLength(2);
     expect(kit.discoveryQuestions.length).toBeGreaterThanOrEqual(4);
   });

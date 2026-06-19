@@ -207,6 +207,69 @@ function Decision({ analysis, onAccept, onReset, onSelect }: { analysis: Analysi
   );
 }
 
+function landingPageText(analysis: Analysis, kit: LaunchKit) {
+  return [
+    analysis.opportunity.name,
+    kit.landingPage.headline,
+    kit.landingPage.subhead,
+    ...kit.landingPage.bullets.map((bullet) => `- ${bullet}`),
+    `Investment: ${analysis.opportunity.price}`,
+    kit.landingPage.cta,
+  ].join("\n\n");
+}
+
+function ctaDestination(value: string) {
+  if (!value.trim()) return "";
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+    return ["http:", "https:"].includes(url.protocol) ? url.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+function LandingPagePreview({ analysis, kit, copy }: { analysis: Analysis; kit: LaunchKit; copy: (text: string) => Promise<boolean> }) {
+  const [destination, setDestination] = useState("");
+  const [copied, setCopied] = useState(false);
+  const ctaUrl = ctaDestination(destination);
+
+  async function copyPage() {
+    if (!await copy(landingPageText(analysis, kit))) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  }
+
+  return (
+    <div className="artifact-panel landing-preview">
+      <div className="artifact-head">
+        <span>Landing page</span>
+        <button onClick={copyPage}><Clipboard /> {copied ? "Page copied" : "Copy full page"}</button>
+      </div>
+      <div className="landing-tools">
+        <label>
+          <span>CTA destination</span>
+          <input value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="calendly.com/your-name or checkout link" inputMode="url" />
+        </label>
+        <p>Add your booking, application, or checkout link to make the preview button live.</p>
+      </div>
+      <div className="mini-page">
+        <span>{analysis.opportunity.name}</span>
+        <h3>{kit.landingPage.headline}</h3>
+        <p>{kit.landingPage.subhead}</p>
+        <div className="landing-proof">
+          <span><small>Designed for</small>{analysis.opportunity.buyer}</span>
+          <span><small>Investment</small>{analysis.opportunity.price}</span>
+        </div>
+        <ul>{kit.landingPage.bullets.map((bullet) => <li key={bullet}><Check />{bullet}</li>)}</ul>
+        {ctaUrl
+          ? <a className="button primary landing-cta" href={ctaUrl} target="_blank" rel="noreferrer">{kit.landingPage.cta} <ArrowRight /></a>
+          : <button className="button primary landing-cta" disabled>{kit.landingPage.cta} <ArrowRight /></button>}
+        {!ctaUrl && <small className="cta-note">Add a destination above to activate this button.</small>}
+      </div>
+    </div>
+  );
+}
+
 function LaunchWorkspace({ analysis, kit, onBack, onApplyRevision }: { analysis: Analysis; kit: LaunchKit; onBack: () => void; onApplyRevision: (revision: OfferRevision) => void }) {
   const [active, setActive] = useState<"offer" | "page" | "outreach" | "feedback" | "sprint">("offer");
   const [feedback, setFeedback] = useState("");
@@ -222,8 +285,13 @@ function LaunchWorkspace({ analysis, kit, onBack, onApplyRevision }: { analysis:
   useEffect(() => localStorage.setItem("kim-sprint", JSON.stringify(completed)), [completed]);
   const progress = Math.round((completed.filter(Boolean).length / sprintDays.length) * 100);
 
-  function copy(text: string) {
-    void navigator.clipboard.writeText(text);
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   return (
@@ -240,7 +308,7 @@ function LaunchWorkspace({ analysis, kit, onBack, onApplyRevision }: { analysis:
 
       {active === "offer" && <div className="artifact-panel"><div className="artifact-head"><span>Offer blueprint</span><button onClick={() => copy(kit.positioning)}><Clipboard /> Copy</button></div><h3>{analysis.opportunity.name}</h3><p className="lead">{kit.positioning}</p><div className="artifact-grid"><div><small>Buyer</small><strong>{analysis.opportunity.buyer}</strong></div><div><small>Problem</small><strong>{analysis.opportunity.pain}</strong></div><div><small>Outcome</small><strong>{analysis.opportunity.outcome}</strong></div><div><small>Price</small><strong>{analysis.opportunity.price}</strong></div></div><h4>What the buyer receives</h4><ul>{kit.deliverables.map((item) => <li key={item}><Check />{item}</li>)}</ul></div>}
 
-      {active === "page" && <div className="artifact-panel landing-preview"><div className="artifact-head"><span>Landing page</span><button onClick={() => copy(`${kit.landingPage.headline}\n${kit.landingPage.subhead}`)}><Clipboard /> Copy</button></div><div className="mini-page"><span>{analysis.opportunity.name}</span><h3>{kit.landingPage.headline}</h3><p>{kit.landingPage.subhead}</p><ul>{kit.landingPage.bullets.map((bullet) => <li key={bullet}><Check />{bullet}</li>)}</ul><button className="button primary">{kit.landingPage.cta}</button></div></div>}
+      {active === "page" && <LandingPagePreview analysis={analysis} kit={kit} copy={copy} />}
 
       {active === "outreach" && <div className="artifact-panel"><div className="artifact-head"><span>Validation outreach</span></div>{kit.outreach.map((message, index) => <article className="message" key={message}><small>Message {index + 1}</small><p>{message}</p><button onClick={() => copy(message)}><Clipboard /> Copy</button></article>)}<h4>Discovery questions</h4><ol>{kit.discoveryQuestions.map((question) => <li key={question}>{question}</li>)}</ol></div>}
 

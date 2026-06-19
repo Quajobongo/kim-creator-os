@@ -143,14 +143,15 @@ export function analyzeContent(text: string, sourceLabel = "Pasted content", ans
 
 export function buildLaunchKit(analysis: Analysis): LaunchKit {
   const offer = analysis.opportunity;
+  const offerType = offer.type.toLowerCase();
   return {
     positioning: `${offer.name} helps ${offer.buyer} achieve ${offer.outcome} without ${offer.pain}.`,
     deliverables: ["60-minute diagnostic interview", "Prioritized opportunity map", "90-day implementation plan", "30-minute review call"],
     landingPage: {
-      headline: `Turn ${offer.pain} into ${offer.outcome}.`,
-      subhead: `${offer.name} gives ${offer.buyer} a focused diagnosis and a practical plan before they invest in the wrong solution.`,
-      bullets: ["Find the highest-value problem first", "Leave with a prioritized action plan", "Know exactly what to do in the next 90 days"],
-      cta: "Apply for the diagnostic",
+      headline: `Replace ${offer.pain} with ${offer.outcome}.`,
+      subhead: `${offer.name} gives ${offer.buyer} a focused diagnosis, a prioritized plan, and a clear path to ${offer.outcome}.`,
+      bullets: [`Identify the highest-value cause of ${offer.pain}`, `Leave with a prioritized path to ${offer.outcome}`, "Know exactly what to do in the next 90 days"],
+      cta: `Book the ${offerType}`,
     },
     outreach: [
       `I’m testing a new ${offer.name} for ${offer.buyer}. It is designed to help with ${offer.pain} and leave you with ${offer.outcome}. Would a 20-minute conversation be useful?`,

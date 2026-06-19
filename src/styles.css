@@ -200,8 +200,19 @@ body::before {
 .mini-page { max-width: 780px; margin: 20px auto; padding: 65px 40px; border: 1px solid rgba(210,173,101,.25); background: #08090c; text-align: center; }
 .mini-page > span { color: var(--gold); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; }
 .mini-page h3 { margin: 20px auto; font-family: var(--display); font-size: clamp(38px, 6vw, 65px); font-weight: 500; line-height: 1.05; }
-.mini-page p { color: var(--muted); line-height: 1.65; }
+.mini-page > p { max-width: 650px; margin: 0 auto; color: var(--muted); line-height: 1.65; }
 .mini-page ul { width: fit-content; margin: 28px auto; text-align: left; }
+.landing-tools { display: grid; max-width: 780px; margin: 0 auto 16px; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 18px; }
+.landing-tools label > span { display: block; margin-bottom: 8px; color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.landing-tools input { width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; outline: 0; color: #f5f1e8; background: #090a0e; }
+.landing-tools input:focus { border-color: rgba(210,173,101,.65); box-shadow: 0 0 0 3px rgba(210,173,101,.08); }
+.landing-tools p { max-width: 260px; margin: 0 0 3px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.landing-proof { display: grid; max-width: 620px; margin: 30px auto 0; grid-template-columns: 2fr 1fr; border: 1px solid var(--line); border-radius: 10px; text-align: left; }
+.landing-proof span { padding: 15px 18px; color: #ded7ca; line-height: 1.4; }
+.landing-proof span + span { border-left: 1px solid var(--line); }
+.landing-proof small { display: block; margin-bottom: 6px; color: var(--gold); font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.landing-cta { margin-top: 4px; }
+.mini-page .cta-note { display: block; margin-top: 10px; color: var(--muted); font-size: 10px; }
 .message { position: relative; margin-bottom: 13px; padding: 22px 120px 22px 22px; border: 1px solid var(--line); border-radius: 10px; background: #090a0e; }
 .message p { color: #d8d0c1; line-height: 1.65; }
 .message button { position: absolute; top: 18px; right: 18px; }
@@ -272,6 +283,11 @@ footer .brand small { display: none; }
   .alternatives > div { grid-column: auto; }
   .artifact-panel { padding: 22px; }
   .artifact-grid { grid-template-columns: 1fr; }
+  .landing-tools { grid-template-columns: 1fr; gap: 10px; }
+  .landing-tools p { max-width: none; }
+  .landing-proof { grid-template-columns: 1fr; }
+  .landing-proof span + span { border-top: 1px solid var(--line); border-left: 0; }
+  .mini-page { padding: 45px 22px; }
   .message { padding: 22px; }
   .message button { position: static; margin-top: 12px; }
   .sprint-list label { grid-template-columns: 25px 1fr 18px; }
